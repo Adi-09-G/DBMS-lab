@@ -1,14 +1,6 @@
-
--- ENROLLMENT DATABASE
-
-DROP DATABASE IF EXISTS enrollment;
-
 CREATE DATABASE enrollment;
 
 USE enrollment;
-
-
--- 1. CREATE TABLES
 
 CREATE TABLE Student (
     regno VARCHAR(13) PRIMARY KEY,
@@ -52,9 +44,6 @@ CREATE TABLE BookAdoption (
         ON DELETE CASCADE
 );
 
-
--- 2. INSERT RECORDS
-
 INSERT INTO Student VALUES
 ('01HF235', 'Student_1', 'CSE', '2001-05-15'),
 ('01HF354', 'Student_2', 'Literature', '2002-06-10'),
@@ -94,9 +83,6 @@ INSERT INTO BookAdoption VALUES
 (004, 3, 278345),
 (001, 6, 426784);
 
-
--- 3. DISPLAY ALL RECORDS
-
 SELECT * FROM Student;
 
 SELECT * FROM Course;
@@ -107,9 +93,6 @@ SELECT * FROM TextBook;
 
 SELECT * FROM BookAdoption;
 
-
--- 4. ADD A NEW TEXTBOOK AND ADOPT IT FOR A COURSE
-
 INSERT INTO TextBook VALUES
 (123456, 'Chandan The Autobiography', 'Pearson', 'Chandan');
 
@@ -119,10 +102,6 @@ INSERT INTO BookAdoption VALUES
 SELECT * FROM TextBook;
 
 SELECT * FROM BookAdoption;
-
-
--- 5. DISPLAY TEXTBOOKS IN ALPHABETICAL ORDER
--- FOR CS DEPARTMENT COURSES THAT USE MORE THAN TWO BOOKS
 
 SELECT c.course, t.bookIsbn, t.book_title
 FROM Course c, BookAdoption ba, TextBook t
@@ -136,9 +115,6 @@ AND 2 < (
 )
 ORDER BY t.book_title;
 
-
--- 6. LIST DEPARTMENTS THAT HAVE ALL ADOPTED BOOKS
--- PUBLISHED BY PEARSON
 
 SELECT DISTINCT c.dept
 FROM Course c
@@ -157,9 +133,6 @@ AND c.dept NOT IN (
     AND t.publisher != 'PEARSON'
 );
 
-
--- 7. LIST STUDENTS WHO SCORED MAXIMUM MARKS IN DBMS
-
 SELECT name
 FROM Student s, Enroll e, Course c
 WHERE s.regno = e.regno
@@ -172,10 +145,6 @@ AND e.marks IN (
     AND c1.course = e1.course
 );
 
-
--- 8. CREATE A VIEW TO DISPLAY COURSES OPTED BY A STUDENT
--- ALONG WITH MARKS OBTAINED
-
 CREATE VIEW CoursesOptedByStudent AS
 SELECT c.cname, e.marks
 FROM Course c, Enroll e
@@ -183,10 +152,6 @@ WHERE e.course = c.course
 AND e.regno = '01HF235';
 
 SELECT * FROM CoursesOptedByStudent;
-
-
--- 9. CREATE A TRIGGER TO PREVENT ENROLLMENT
--- IF MARKS ARE BELOW 40
 
 DELIMITER //
 
@@ -201,10 +166,6 @@ BEGIN
 END;//
 
 DELIMITER ;
-
-
--- 10. TEST THE TRIGGER
--- THIS INSERT SHOULD BE REJECTED BECAUSE MARKS = 5
 
 INSERT INTO Enroll VALUES
 ('01HF235', 002, 5, 5);
