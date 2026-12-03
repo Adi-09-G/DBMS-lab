@@ -1,15 +1,5 @@
-
--- ==========================================
--- ORDER PROCESSING DATABASE
--- ==========================================
-
-DROP DATABASE IF EXISTS order_processing;
 CREATE DATABASE order_processing;
 USE order_processing;
-
--- ==========================================
--- 1. CREATE TABLES
--- ==========================================
 
 CREATE TABLE IF NOT EXISTS Customers (
     cust_id INT PRIMARY KEY,
@@ -61,10 +51,6 @@ CREATE TABLE IF NOT EXISTS Shipments (
         ON DELETE CASCADE
 );
 
--- ==========================================
--- 2. INSERT RECORDS
--- ==========================================
-
 INSERT INTO Customers VALUES
 (0001, 'Customer_1', 'Mysuru'),
 (0002, 'Customer_2', 'Bengaluru'),
@@ -107,10 +93,6 @@ INSERT INTO Shipments VALUES
 (004, 0003, '2019-05-16'),
 (005, 0005, '2020-12-23');
 
--- ==========================================
--- 3. DISPLAY ALL TABLES
--- ==========================================
-
 SELECT * FROM Customers;
 SELECT * FROM Orders;
 SELECT * FROM OrderItems;
@@ -118,19 +100,10 @@ SELECT * FROM Items;
 SELECT * FROM Shipments;
 SELECT * FROM Warehouses;
 
--- ==========================================
--- 4. LIST ORDER NUMBER AND SHIP DATE
--- FOR ORDERS SHIPPED FROM WAREHOUSE 0001
--- ==========================================
-
 SELECT order_id, ship_date
 FROM Shipments
 WHERE warehouse_id = 0001;
 
--- ==========================================
--- 5. WAREHOUSE INFORMATION FROM WHICH
--- CUSTOMER KUMAR WAS SUPPLIED
--- ==========================================
 
 SELECT order_id, warehouse_id
 FROM Warehouses
@@ -145,10 +118,6 @@ WHERE order_id IN (
     )
 );
 
--- ==========================================
--- 6. CUSTOMER NAME, NUMBER OF ORDERS
--- AND AVERAGE ORDER AMOUNT
--- ==========================================
 
 SELECT
     cname,
@@ -158,9 +127,6 @@ FROM Customers c, Orders o
 WHERE c.cust_id = o.cust_id
 GROUP BY cname;
 
--- ==========================================
--- 7. DELETE ALL ORDERS FOR CUSTOMER KUMAR
--- ==========================================
 
 DELETE FROM Orders
 WHERE cust_id = (
@@ -169,17 +135,9 @@ WHERE cust_id = (
     WHERE cname LIKE '%Kumar%'
 );
 
--- ==========================================
--- 8. DISPLAY MAXIMUM UNIT PRICE
--- ==========================================
-
 SELECT MAX(unitprice)
 FROM Items;
 
--- ==========================================
--- 9. CREATE TRIGGER TO UPDATE ORDER AMOUNT
--- BASED ON QUANTITY AND UNIT PRICE
--- ==========================================
 
 DELIMITER $$
 
@@ -189,20 +147,15 @@ FOR EACH ROW
 BEGIN
     UPDATE Orders
     SET order_amt = (
-        NEW.qty * (
-            SELECT unitprice
-            FROM Items
-            WHERE item_id = NEW.item_id
-        )
+        SELECT SUM(oi.qty * i.unitprice)
+        FROM OrderItems oi
+        JOIN Items i ON oi.item_id = i.item_id
+        WHERE oi.order_id = NEW.order_id
     )
     WHERE order_id = NEW.order_id;
 END$$
 
 DELIMITER ;
-
--- ==========================================
--- 10. TEST THE TRIGGER
--- ==========================================
 
 INSERT INTO Orders VALUES
 (006, '2020-12-23', 0004, 1200);
@@ -212,10 +165,6 @@ INSERT INTO OrderItems VALUES
 
 SELECT * FROM Orders;
 SELECT * FROM OrderItems;
-
--- ==========================================
--- 11. CREATE VIEW FOR WAREHOUSE 5
--- ==========================================
 
 CREATE VIEW ShipmentDatesFromWarehouse5 AS
 SELECT order_id, ship_date
