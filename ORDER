@@ -171,5 +171,4 @@ SELECT order_id, ship_date
 FROM Shipments
 WHERE warehouse_id = 5;
 
--- DISPLAY VIEW
 SELECT * FROM ShipmentDatesFromWarehouse5;
