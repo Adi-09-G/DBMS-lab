@@ -1,10 +1,5 @@
-
-DROP DATABASE IF EXISTS company;
-
 CREATE DATABASE company;
 USE company;
-
--- 1. CREATE TABLES
 
 CREATE TABLE IF NOT EXISTS Employee (
     ssn VARCHAR(35) PRIMARY KEY,
@@ -53,8 +48,6 @@ CREATE TABLE IF NOT EXISTS WorksOn (
     ON DELETE CASCADE
 );
 
--- 2. INSERT RECORDS
-
 INSERT INTO Employee VALUES
 ('01NB235', 'Chandan_Krishna', 'Siddartha Nagar, Mysuru', 'Male', 1500000, '01NB235', 5),
 ('01NB354', 'Employee_2', 'Lakshmipuram, Mysuru', 'Female', 1200000, '01NB235', 2),
@@ -90,7 +83,6 @@ INSERT INTO WorksOn VALUES
 ('02NB254', 241563, 3),
 ('03NB653', 453723, 6);
 
--- 3. DISPLAY ALL TABLES
 
 SELECT * FROM Employee;
 SELECT * FROM Department;
@@ -98,43 +90,29 @@ SELECT * FROM DLocation;
 SELECT * FROM Project;
 SELECT * FROM WorksOn;
 
--- 4. QUERIES
-
--- Query 1: List project numbers and names involving employees
--- whose last name is Krishna.
-
 SELECT p_no, p_name, name
 FROM Project p, Employee e
 WHERE p.d_no = e.d_no
 AND e.name LIKE '%Krishna';
 
--- Query 2: Display old and new salaries of employees
--- working on the IOT project after a 10% raise.
-
 SELECT w.ssn, name,
        salary AS old_salary,
        salary * 1.1 AS new_salary
-FROM WorksOn w
-JOIN Employee e ON w.ssn = e.ssn
-WHERE w.p_no = (
+FROM WorksOn w,Employee e 
+WHERE w.ssn = e.ssn
+AND w.p_no = (
     SELECT p_no
     FROM Project
     WHERE p_name = 'IOT'
 );
 
--- Query 3: Find sum, maximum, minimum and average salary
--- of employees in Accounts department.
-
 SELECT SUM(salary) AS sal_sum,
        MAX(salary) AS sal_max,
        MIN(salary) AS sal_min,
        AVG(salary) AS sal_avg
-FROM Employee e
-JOIN Department d ON e.d_no = d.d_no
-WHERE d.dname = 'Accounts';
-
--- Query 4: Retrieve employees who work on all projects
--- controlled by department number 1 using NOT EXISTS.
+FROM Employee e, Department d 
+WHERE e.d_no = d.d_no
+AND d.dname = 'Accounts';
 
 SELECT Employee.ssn, name, d_no
 FROM Employee
@@ -149,9 +127,6 @@ WHERE NOT EXISTS (
     )
 );
 
--- Query 5: Find departments having more than one employee
--- earning more than Rs. 6,00,000.
-
 SELECT d.d_no, COUNT(*)
 FROM Department d
 JOIN Employee e ON e.d_no = d.d_no
@@ -159,19 +134,13 @@ WHERE salary > 600000
 GROUP BY d.d_no
 HAVING COUNT(*) > 1;
 
--- 5. CREATE VIEW
-
 CREATE VIEW emp_details AS
 SELECT name, dname, d_loc
 FROM Employee e
 JOIN Department d ON e.d_no = d.d_no
 JOIN DLocation dl ON d.d_no = dl.d_no;
 
--- Display view
-
 SELECT * FROM emp_details;
-
--- 6. CREATE TRIGGER
 
 DELIMITER //
 
@@ -191,7 +160,6 @@ END //
 
 DELIMITER ;
 
--- Test trigger
 
 DELETE FROM Project
 WHERE p_no = 241563;
